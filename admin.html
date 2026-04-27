@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔧 Admin - Menú Restaurante</title>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f5f0eb; padding: 1rem; }
+        .container { max-width: 800px; margin: 0 auto; }
+        h1 { background: #c0392b; color: white; padding: 1.5rem; text-align: center; border-radius: 1rem; margin-bottom: 1.5rem; font-size: 1.5rem; }
+        .form-card { background: white; padding: 1.5rem; border-radius: 1rem; margin-bottom: 1.5rem; box-shadow: 0 0.25rem 1rem rgba(0,0,0,0.1); }
+        .form-card h2 { color: #c0392b; margin-bottom: 1rem; font-size: 1.2rem; }
+        input, select, textarea { width: 100%; padding: 0.75rem; margin-bottom: 0.75rem; border: 2px solid #e0d0d0; border-radius: 0.5rem; font-size: 1rem; font-family: Arial, sans-serif; }
+        textarea { height: 4rem; resize: vertical; }
+        button { background: #c0392b; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 0.5rem; font-size: 1rem; font-weight: bold; cursor: pointer; width: 100%; }
+        button:active { background: #a93226; }
+        .btn-delete { background: #e74c3c; margin-top: 0.25rem; }
+        .btn-edit { background: #f39c12; }
+        .plato-card { background: white; padding: 1rem; border-radius: 0.75rem; margin-bottom: 0.75rem; box-shadow: 0 0.25rem 0.5rem rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+        .plato-info { flex: 1; min-width: 150px; }
+        .plato-nombre { font-weight: bold; color: #3d2c2c; }
+        .plato-desc { color: #8b6f6f; font-size: 0.85rem; }
+        .plato-precio { color: #c0392b; font-weight: bold; font-size: 1.1rem; }
+        .plato-categoria { font-size: 0.75rem; background: #fdf6f0; padding: 0.25rem 0.5rem; border-radius: 0.25rem; color: #8b6f6f; }
+        .acciones { display: flex; gap: 0.5rem; }
+        .acciones button { width: auto; padding: 0.5rem 0.75rem; font-size: 0.85rem; }
+        .seccion { margin-bottom: 2rem; }
+        .seccion h3 { color: #c0392b; margin-bottom: 1rem; border-bottom: 2px solid #f39c12; padding-bottom: 0.5rem; }
+        .mensaje { background: #27ae60; color: white; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem; text-align: center; display: none; }
+        .link-publico { background: #3d2c2c; color: white; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1.5rem; text-align: center; font-size: 0.9rem; word-break: break-all; }
+        .link-publico a { color: #f39c12; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Panel de Administración</h1>
+        
+        <div id="mensaje" class="mensaje">✅ Guardado correctamente</div>
+
+        <!-- FORMULARIO -->
+        <div class="form-card">
+            <h2 id="form-titulo">➕ Agregar Plato</h2>
+            <input type="hidden" id="plato-id">
+            <input type="text" id="nombre" placeholder="Nombre del plato">
+            <input type="text" id="descripcion" placeholder="Descripción corta">
+            <input type="text" id="emojis" placeholder="Emojis (ej: 🍗🍟🍚)">
+            <input type="number" id="precio" placeholder="Precio (solo número, ej: 7500)">
+            <select id="categoria">
+                <option value="menu-hoy">📋 Menú de Hoy</option>
+                <option value="minutas">🍳 Minutas</option>
+                <option value="napolitanas">🍝 Napolitanas</option>
+                <option value="guarniciones">🥗 Guarniciones</option>
+            </select>
+            <button onclick="guardarPlato()">💾 Guardar Plato</button>
+            <button class="btn-delete" id="btn-cancelar" style="display:none;" onclick="cancelarEdicion()">❌ Cancelar</button>
+        </div>
+
+        <!-- PLATOS ACTUALES -->
+        <div class="seccion"><h3>📋 Menú de Hoy</h3><div id="lista-menu-hoy"></div></div>
+        <div class="seccion"><h3>🍳 Minutas</h3><div id="lista-minutas"></div></div>
+        <div class="seccion"><h3>🍝 Napolitanas</h3><div id="lista-napolitanas"></div></div>
+        <div class="seccion"><h3>🥗 Guarniciones</h3><div id="lista-guarniciones"></div></div>
+        
+        <div class="link-publico">
+            📱 Menú público: <a href="https://torres7417.github.io/menu-restaurante/" target="_blank">Ver menú</a>
+        </div>
+    </div>
+
+    <script>
+        // PEGÁ AQUÍ TU CONFIGURACIÓN DE FIREBASE
+        const firebaseConfig = {
+            apiKey: "AIzaSyDPEZrOBlZr8qOF02yMkJrfby0tkQLm_b0",
+            authDomain: "menu-restaurante-e9dc4.firebaseapp.com",
+            projectId: "menu-restaurante-e9dc4",
+            storageBucket: "menu-restaurante-e9dc4.firebasestorage.app",
+            messagingSenderId: "112328480878",
+            appId: "1:112328480878:web:215e76f54bb44b84af2e7f"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        function mostrarMensaje(texto) {
+            const msg = document.getElementById('mensaje');
+            msg.textContent = texto;
+            msg.style.display = 'block';
+            setTimeout(() => msg.style.display = 'none', 3000);
+        }
+
+        function guardarPlato() {
+            const id = document.getElementById('plato-id').value;
+            const plato = {
+                nombre: document.getElementById('nombre').value,
+                descripcion: document.getElementById('descripcion').value,
+                emojis: document.getElementById('emojis').value,
+                precio: parseInt(document.getElementById('precio').value),
+                categoria: document.getElementById('categoria').value
+            };
+
+            if (!plato.nombre || !plato.precio) {
+                alert('Nombre y precio son obligatorios');
+                return;
+            }
+
+            if (id) {
+                db.collection('platos').doc(id).update(plato).then(() => {
+                    mostrarMensaje('✅ Plato actualizado');
+                    cancelarEdicion();
+                    cargarPlatos();
+                });
+            } else {
+                db.collection('platos').add(plato).then(() => {
+                    mostrarMensaje('✅ Plato agregado');
+                    limpiarForm();
+                    cargarPlatos();
+                });
+            }
+        }
+
+        function editarPlato(id) {
+            db.collection('platos').doc(id).get().then(doc => {
+                const p = doc.data();
+                document.getElementById('plato-id').value = id;
+                document.getElementById('nombre').value = p.nombre;
+                document.getElementById('descripcion').value = p.descripcion || '';
+                document.getElementById('emojis').value = p.emojis || '';
+                document.getElementById('precio').value = p.precio;
+                document.getElementById('categoria').value = p.categoria;
+                document.getElementById('form-titulo').textContent = '✏️ Editar Plato';
+                document.getElementById('btn-cancelar').style.display = 'block';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
+
+        function eliminarPlato(id, nombre) {
+            if (confirm('¿Eliminar "' + nombre + '"?')) {
+                db.collection('platos').doc(id).delete().then(() => {
+                    mostrarMensaje('🗑️ Plato eliminado');
+                    cargarPlatos();
+                });
+            }
+        }
+
+        function cancelarEdicion() {
+            limpiarForm();
+            document.getElementById('form-titulo').textContent = '➕ Agregar Plato';
+            document.getElementById('btn-cancelar').style.display = 'none';
+        }
+
+        function limpiarForm() {
+            document.getElementById('plato-id').value = '';
+            document.getElementById('nombre').value = '';
+            document.getElementById('descripcion').value = '';
+            document.getElementById('emojis').value = '';
+            document.getElementById('precio').value = '';
+        }
+
+        function cargarPlatos() {
+            const categorias = ['menu-hoy', 'minutas', 'napolitanas', 'guarniciones'];
+            categorias.forEach(cat => {
+                document.getElementById('lista-' + cat).innerHTML = '<p style="color:#8b6f6f;">Cargando...</p>';
+            });
+
+            db.collection('platos').get().then(snapshot => {
+                categorias.forEach(cat => document.getElementById('lista-' + cat).innerHTML = '');
+
+                if (snapshot.empty) {
+                    categorias.forEach(cat => {
+                        document.getElementById('lista-' + cat).innerHTML = '<p style="color:#8b6f6f;">Sin platos - Agregá el primer plato</p>';
+                    });
+                    return;
+                }
+
+                snapshot.forEach(doc => {
+                    const p = doc.data();
+                    const div = document.createElement('div');
+                    div.className = 'plato-card';
+                    div.innerHTML = `
+                        <div class="plato-info">
+                            <div class="plato-nombre">${p.emojis || ''} ${p.nombre}</div>
+                            <div class="plato-desc">${p.descripcion || ''}</div>
+                            <div class="plato-precio">$${p.precio.toLocaleString()}</div>
+                        </div>
+                        <div class="acciones">
+                            <button class="btn-edit" onclick="editarPlato('${doc.id}')">✏️</button>
+                            <button class="btn-delete" onclick="eliminarPlato('${doc.id}', '${p.nombre.replace(/'/g, "\\'")}')">🗑️</button>
+                        </div>
+                    `;
+                    const lista = document.getElementById('lista-' + p.categoria);
+                    if (lista) lista.appendChild(div);
+                });
+            });
+        }
+
+        cargarPlatos();
+    </script>
+</body>
+</html>
