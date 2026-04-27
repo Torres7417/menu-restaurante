@@ -8,299 +8,61 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    
     <style>
-        /* ============================================
-           MENÚ DIGITAL - RESTAURANTE FAMILIAR
-           ============================================ */
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        html {
-            font-size: 16px;
-            scroll-behavior: smooth;
-        }
-
-        body {
-            font-family: 'Poppins', Arial, sans-serif;
-            font-size: 1rem;
-            font-weight: 400;
-            line-height: 1.6;
-            color: #3d2c2c;
-            background-color: #fdf6f0;
-        }
-
-        /* ---------- HEADER ---------- */
-        .header {
-            position: relative;
-            background: linear-gradient(135deg, #c0392b, #e74c3c, #f39c12);
-            padding: 3rem 2rem;
-            text-align: center;
-            overflow: hidden;
-        }
-
-        .header__overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-image: 
-                radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 1px, transparent 1px),
-                radial-gradient(circle at 80% 20%, rgba(255,255,255,0.08) 1px, transparent 1px);
-            background-size: 3rem 3rem, 2rem 2rem;
-            opacity: 0.6;
-        }
-
-        .header__content {
-            position: relative;
-            z-index: 1;
-        }
-
-        .header__title {
-            font-family: 'Playfair Display', Georgia, serif;
-            font-size: 2.5rem;
-            font-weight: 700;
-            color: #ffffff;
-            text-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.2);
-            margin-bottom: 0.5rem;
-            letter-spacing: 0.05rem;
-        }
-
-        .header__subtitle {
-            font-size: 1.1rem;
-            font-weight: 300;
-            color: rgba(255, 255, 255, 0.9);
-            margin-bottom: 1rem;
-        }
-
-        .header__decoration {
-            font-size: 1.5rem;
-            color: rgba(255, 255, 255, 0.7);
-            letter-spacing: 0.5rem;
-        }
-
-        /* ---------- MAIN CONTAINER ---------- */
-        .main {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 2rem 1.5rem;
-        }
-
-        /* ---------- SECCIONES ---------- */
-        .section {
-            margin-bottom: 3rem;
-        }
-
-        .section--highlight {
-            background: linear-gradient(135deg, #fff9f0, #fff3e0);
-            border-radius: 1.5rem;
-            padding: 2.5rem 2rem;
-            border: 2px dashed #f39c12;
-        }
-
-        .section__header {
-            text-align: center;
-            margin-bottom: 2rem;
-        }
-
-        .section__title {
-            font-family: 'Playfair Display', Georgia, serif;
-            font-size: 2rem;
-            font-weight: 700;
-            color: #c0392b;
-            margin-bottom: 0.5rem;
-            position: relative;
-            display: inline-block;
-        }
-
-        .section__title::after {
-            content: '';
-            display: block;
-            width: 4rem;
-            height: 0.2rem;
-            background-color: #f39c12;
-            margin: 0.5rem auto 0;
-            border-radius: 0.1rem;
-        }
-
-        .section__description {
-            font-size: 1rem;
-            color: #8b6f6f;
-            font-weight: 300;
-        }
-
-        /* ---------- GRID DE TARJETAS ---------- */
-        .cards-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 1.5rem;
-        }
-
-        .cards-grid--three {
-            grid-template-columns: repeat(3, 1fr);
-        }
-
-        /* ---------- TARJETAS DE PLATOS ---------- */
-        .card {
-            background-color: #ffffff;
-            border-radius: 1rem;
-            overflow: hidden;
-            box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.08);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            position: relative;
-            border: 1px solid #f0e6e0;
-        }
-
-        .card--featured {
-            border-left: 0.3rem solid #c0392b;
-        }
-
-        .card--wide {
-            grid-column: span 3;
-        }
-
-        .card--special {
-            background: linear-gradient(180deg, #fff5f5, #ffffff);
-            border: 2px solid #f39c12;
-        }
-
-        .card--side {
-            background-color: #fafaf5;
-        }
-
-        .card__image-placeholder {
-            font-size: 3rem;
-            padding: 1.5rem 1rem 0.5rem;
-            text-align: center;
-            background: linear-gradient(180deg, #fdf6f0, #ffffff);
-        }
-
-        .card__body {
-            padding: 1rem 1.5rem 1.5rem;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .card__title {
-            font-family: 'Playfair Display', Georgia, serif;
-            font-size: 1.2rem;
-            font-weight: 700;
-            color: #3d2c2c;
-            margin-bottom: 0.5rem;
-        }
-
-        .card__description {
-            font-size: 0.9rem;
-            color: #8b6f6f;
-            margin-bottom: 0.5rem;
-            line-height: 1.5;
-        }
-
-        .card__subtitle {
-            font-size: 0.85rem;
-            color: #a08484;
-            font-style: italic;
-            margin-bottom: 0.75rem;
-        }
-
-        .card__price {
-            font-family: 'Playfair Display', Georgia, serif;
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: #c0392b;
-            margin-top: auto;
-            padding-top: 0.5rem;
-            border-top: 1px dashed #e0d0d0;
-            width: 100%;
-        }
-
-        /* ---------- FOOTER ---------- */
-        .footer {
-            background-color: #3d2c2c;
-            color: #ffffff;
-            text-align: center;
-            padding: 2.5rem 2rem;
-            margin-top: 2rem;
-        }
-
-        .footer__text {
-            font-family: 'Playfair Display', Georgia, serif;
-            font-size: 1.3rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-        }
-
-        .footer__subtext {
-            font-size: 0.9rem;
-            font-weight: 300;
-            color: rgba(255, 255, 255, 0.7);
-            margin-bottom: 1rem;
-        }
-
-        .footer__decoration {
-            font-size: 1.2rem;
-            color: rgba(255, 255, 255, 0.5);
-            letter-spacing: 0.5rem;
-        }
-
-        /* ---------- RESPONSIVE ---------- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { font-size: 16px; scroll-behavior: smooth; }
+        body { font-family: 'Poppins', Arial, sans-serif; font-size: 1rem; font-weight: 400; line-height: 1.6; color: #3d2c2c; background-color: #fdf6f0; }
+        .header { position: relative; background: linear-gradient(135deg, #c0392b, #e74c3c, #f39c12); padding: 3rem 2rem; text-align: center; overflow: hidden; }
+        .header__overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 1px, transparent 1px), radial-gradient(circle at 80% 20%, rgba(255,255,255,0.08) 1px, transparent 1px); background-size: 3rem 3rem, 2rem 2rem; opacity: 0.6; }
+        .header__content { position: relative; z-index: 1; }
+        .header__title { font-family: 'Playfair Display', Georgia, serif; font-size: 2.5rem; font-weight: 700; color: #ffffff; text-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.2); margin-bottom: 0.5rem; letter-spacing: 0.05rem; }
+        .header__subtitle { font-size: 1.1rem; font-weight: 300; color: rgba(255, 255, 255, 0.9); margin-bottom: 1rem; }
+        .header__decoration { font-size: 1.5rem; color: rgba(255, 255, 255, 0.7); letter-spacing: 0.5rem; }
+        .main { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem; }
+        .section { margin-bottom: 3rem; }
+        .section--highlight { background: linear-gradient(135deg, #fff9f0, #fff3e0); border-radius: 1.5rem; padding: 2.5rem 2rem; border: 2px dashed #f39c12; }
+        .section__header { text-align: center; margin-bottom: 2rem; }
+        .section__title { font-family: 'Playfair Display', Georgia, serif; font-size: 2rem; font-weight: 700; color: #c0392b; margin-bottom: 0.5rem; position: relative; display: inline-block; }
+        .section__title::after { content: ''; display: block; width: 4rem; height: 0.2rem; background-color: #f39c12; margin: 0.5rem auto 0; border-radius: 0.1rem; }
+        .section__description { font-size: 1rem; color: #8b6f6f; font-weight: 300; }
+        .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+        .cards-grid--three { grid-template-columns: repeat(3, 1fr); }
+        .card { background-color: #ffffff; border-radius: 1rem; overflow: hidden; box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.08); display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; border: 1px solid #f0e6e0; }
+        .card--featured { border-left: 0.3rem solid #c0392b; }
+        .card--wide { grid-column: span 3; }
+        .card--special { background: linear-gradient(180deg, #fff5f5, #ffffff); border: 2px solid #f39c12; }
+        .card--side { background-color: #fafaf5; }
+        .card__image-placeholder { font-size: 3rem; padding: 1.5rem 1rem 0.5rem; text-align: center; background: linear-gradient(180deg, #fdf6f0, #ffffff); }
+        .card__body { padding: 1rem 1.5rem 1.5rem; flex: 1; display: flex; flex-direction: column; align-items: center; }
+        .card__title { font-family: 'Playfair Display', Georgia, serif; font-size: 1.2rem; font-weight: 700; color: #3d2c2c; margin-bottom: 0.5rem; }
+        .card__description { font-size: 0.9rem; color: #8b6f6f; margin-bottom: 0.5rem; line-height: 1.5; }
+        .card__subtitle { font-size: 0.85rem; color: #a08484; font-style: italic; margin-bottom: 0.75rem; }
+        .card__price { font-family: 'Playfair Display', Georgia, serif; font-size: 1.5rem; font-weight: 700; color: #c0392b; margin-top: auto; padding-top: 0.5rem; border-top: 1px dashed #e0d0d0; width: 100%; }
+        .footer { background-color: #3d2c2c; color: #ffffff; text-align: center; padding: 2.5rem 2rem; margin-top: 2rem; }
+        .footer__text { font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; font-weight: 600; margin-bottom: 0.5rem; }
+        .footer__subtext { font-size: 0.9rem; font-weight: 300; color: rgba(255, 255, 255, 0.7); margin-bottom: 1rem; }
+        .footer__decoration { font-size: 1.2rem; color: rgba(255, 255, 255, 0.5); letter-spacing: 0.5rem; }
+        .loading { text-align: center; color: #8b6f6f; padding: 2rem; font-style: italic; }
 
         @media (max-width: 768px) {
-            .cards-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .card--wide {
-                grid-column: span 2;
-            }
-
-            .header__title {
-                font-size: 2rem;
-            }
-
-            .section__title {
-                font-size: 1.6rem;
-            }
+            .cards-grid { grid-template-columns: repeat(2, 1fr); }
+            .card--wide { grid-column: span 2; }
+            .header__title { font-size: 2rem; }
+            .section__title { font-size: 1.6rem; }
         }
 
         @media (max-width: 480px) {
-            html {
-                font-size: 14px;
-            }
-
-            .cards-grid,
-            .cards-grid--three {
-                grid-template-columns: 1fr;
-            }
-
-            .card--wide {
-                grid-column: span 1;
-            }
-
-            .header {
-                padding: 2rem 1rem;
-            }
-
-            .header__title {
-                font-size: 1.6rem;
-            }
-
-            .section--highlight {
-                padding: 1.5rem 1rem;
-            }
-
-            .main {
-                padding: 1rem;
-            }
+            html { font-size: 14px; }
+            .cards-grid, .cards-grid--three { grid-template-columns: 1fr; }
+            .card--wide { grid-column: span 1; }
+            .header { padding: 2rem 1rem; }
+            .header__title { font-size: 1.6rem; }
+            .section--highlight { padding: 1.5rem 1rem; }
+            .main { padding: 1rem; }
         }
     </style>
 </head>
@@ -325,58 +87,8 @@
                 <h2 class="section__title">📋 Menú de Hoy</h2>
                 <p class="section__description">Platos especiales preparados para esta ocasión</p>
             </div>
-
-            <div class="cards-grid">
-                <!-- Plato 1 -->
-                <article class="card card--featured">
-                    <div class="card__image-placeholder">🍗🍟🍚</div>
-                    <div class="card__body">
-                        <h3 class="card__title">Pollo al Horno</h3>
-                        <p class="card__description">Con fritas y arroz</p>
-                        <p class="card__price">$7.500</p>
-                    </div>
-                </article>
-
-                <!-- Plato 2 -->
-                <article class="card card--featured">
-                    <div class="card__image-placeholder">🥬🧀🍝</div>
-                    <div class="card__body">
-                        <h3 class="card__title">Canelones de Verdura y Pollo</h3>
-                        <p class="card__description">Con salsa bolognesa</p>
-                        <p class="card__price">$7.000</p>
-                    </div>
-                </article>
-
-                <!-- Plato 3 -->
-                <article class="card card--featured">
-                    <div class="card__image-placeholder">👅🍲</div>
-                    <div class="card__body">
-                        <h3 class="card__title">Estofado de Lengua</h3>
-                        <p class="card__description">Tierno y sabroso</p>
-                        <p class="card__price">$7.000</p>
-                    </div>
-                </article>
-
-                <!-- Plato 4 -->
-                <article class="card card--featured">
-                    <div class="card__image-placeholder">🐮🌶️</div>
-                    <div class="card__body">
-                        <h3 class="card__title">Picante de Mondongo</h3>
-                        <p class="card__description">Bien condimentado</p>
-                        <p class="card__price">$7.000</p>
-                    </div>
-                </article>
-
-                <!-- Plato 5 - Milanesa de pollo especial -->
-                <article class="card card--featured card--wide">
-                    <div class="card__image-placeholder">🐔🧀🍝🍟</div>
-                    <div class="card__body">
-                        <h3 class="card__title">Milanesa de Pollo con Espinaca y Queso</h3>
-                        <p class="card__description">Gratinada · A la napolitana · Fugazzeta · Al caballo</p>
-                        <p class="card__subtitle">Acompañada con tallarín o fritas</p>
-                        <p class="card__price">$7.000</p>
-                    </div>
-                </article>
+            <div class="cards-grid" id="lista-menu-hoy">
+                <p class="loading">Cargando menú...</p>
             </div>
         </section>
 
@@ -386,107 +98,8 @@
                 <h2 class="section__title">🍳 Minutas</h2>
                 <p class="section__description">Nuestras clásicas de siempre</p>
             </div>
-
-            <div class="cards-grid">
-                <!-- Marinera -->
-                <article class="card">
-                    <div class="card__image-placeholder">🐔🐮🍝</div>
-                    <div class="card__body">
-                        <h3 class="card__title">Marinera</h3>
-                        <p class="card__description">De pollo o carne</p>
-                        <p class="card__price">$7.000</p>
-                    </div>
-                </article>
-
-                <!-- Milanesa simple -->
-                <article class="card">
-                    <div class="card__image-placeholder">🐔🐮</div>
-                    <div class="card__body">
-                        <h3 class="card__title">Milanesa</h3>
-                        <p class="card__description">De pollo o carne</p>
-                        <p class="card__price">$7.000</p>
-                    </div>
-                </article>
-
-                <!-- Milanesa rellena -->
-                <article class="card">
-                    <div class="card__image-placeholder">🐔🧀🐷</div>
-                    <div class="card__body">
-                        <h3 class="card__title">Milanesa Rellena</h3>
-                        <p class="card__description">Jamón y queso · Pollo o carne</p>
-                        <p class="card__price">$7.500</p>
-                    </div>
-                </article>
-
-                <!-- Milanesa al caballo -->
-                <article class="card">
-                    <div class="card__image-placeholder">🐮🍳🍟🍚</div>
-                    <div class="card__body">
-                        <h3 class="card__title">Milanesa al Caballo</h3>
-                        <p class="card__description">De carne con fritas y arroz</p>
-                        <p class="card__price">$8.000</p>
-                    </div>
-                </article>
-
-                <!-- Milanesa a la fugazzeta -->
-                <article class="card">
-                    <div class="card__image-placeholder">🐮🧀🧅</div>
-                    <div class="card__body">
-                        <h3 class="card__title">Milanesa a la Fugazzeta</h3>
-                        <p class="card__description">De carne gratinada</p>
-                        <p class="card__price">$8.000</p>
-                    </div>
-                </article>
-
-                <!-- Tortilla de papa -->
-                <article class="card">
-                    <div class="card__image-placeholder">🥔🥗</div>
-                    <div class="card__body">
-                        <h3 class="card__title">Tortilla de Papa</h3>
-                        <p class="card__description">Con ensalada fresca</p>
-                        <p class="card__price">$6.500</p>
-                    </div>
-                </article>
-
-                <!-- Tortilla a la napolitana -->
-                <article class="card">
-                    <div class="card__image-placeholder">🥔🍅🧀</div>
-                    <div class="card__body">
-                        <h3 class="card__title">Tortilla a la Napolitana</h3>
-                        <p class="card__description">Gratinada con salsa</p>
-                        <p class="card__price">$7.000</p>
-                    </div>
-                </article>
-
-                <!-- Bife de pollo -->
-                <article class="card">
-                    <div class="card__image-placeholder">🐔🍚🥗</div>
-                    <div class="card__body">
-                        <h3 class="card__title">Bife de Pollo</h3>
-                        <p class="card__description">Con arroz y ensalada</p>
-                        <p class="card__price">$7.500</p>
-                    </div>
-                </article>
-
-                <!-- Bife a la napolitana -->
-                <article class="card">
-                    <div class="card__image-placeholder">🐔🍅🧀</div>
-                    <div class="card__body">
-                        <h3 class="card__title">Bife de Pollo a la Napolitana</h3>
-                        <p class="card__description">Gratinado con salsa y queso</p>
-                        <p class="card__price">$8.000</p>
-                    </div>
-                </article>
-
-                <!-- Omelet -->
-                <article class="card">
-                    <div class="card__image-placeholder">🥚🧀🐷🥬</div>
-                    <div class="card__body">
-                        <h3 class="card__title">Omelet</h3>
-                        <p class="card__description">Jamón y queso · Espinaca y queso</p>
-                        <p class="card__price">$6.000</p>
-                    </div>
-                </article>
+            <div class="cards-grid" id="lista-minutas">
+                <p class="loading">Cargando menú...</p>
             </div>
         </section>
 
@@ -496,34 +109,8 @@
                 <h2 class="section__title">🍝 Napolitanas</h2>
                 <p class="section__description">Para compartir en familia</p>
             </div>
-
-            <div class="cards-grid cards-grid--three">
-                <article class="card card--special">
-                    <div class="card__image-placeholder">🧑‍🍳🍝</div>
-                    <div class="card__body">
-                        <h3 class="card__title">1 Persona</h3>
-                        <p class="card__description">Porción individual</p>
-                        <p class="card__price">$8.000</p>
-                    </div>
-                </article>
-
-                <article class="card card--special">
-                    <div class="card__image-placeholder">👫🍝</div>
-                    <div class="card__body">
-                        <h3 class="card__title">2 Personas</h3>
-                        <p class="card__description">Ideal para pareja</p>
-                        <p class="card__price">$14.000</p>
-                    </div>
-                </article>
-
-                <article class="card card--special">
-                    <div class="card__image-placeholder">👨‍👩‍👧‍👦🍝</div>
-                    <div class="card__body">
-                        <h3 class="card__title">4 Personas</h3>
-                        <p class="card__description">Para toda la familia</p>
-                        <p class="card__price">$20.000</p>
-                    </div>
-                </article>
+            <div class="cards-grid cards-grid--three" id="lista-napolitanas">
+                <p class="loading">Cargando menú...</p>
             </div>
         </section>
 
@@ -533,31 +120,8 @@
                 <h2 class="section__title">🥗 Guarniciones</h2>
                 <p class="section__description">Acompañamientos extra</p>
             </div>
-
-            <div class="cards-grid cards-grid--three">
-                <article class="card card--side">
-                    <div class="card__image-placeholder">🍚</div>
-                    <div class="card__body">
-                        <h3 class="card__title">Arroz</h3>
-                        <p class="card__price">$0.00</p>
-                    </div>
-                </article>
-
-                <article class="card card--side">
-                    <div class="card__image-placeholder">🥗</div>
-                    <div class="card__body">
-                        <h3 class="card__title">Ensalada</h3>
-                        <p class="card__price">$0.00</p>
-                    </div>
-                </article>
-
-                <article class="card card--side">
-                    <div class="card__image-placeholder">🍟</div>
-                    <div class="card__body">
-                        <h3 class="card__title">Porción de Fritas</h3>
-                        <p class="card__price">$4.000</p>
-                    </div>
-                </article>
+            <div class="cards-grid cards-grid--three" id="lista-guarniciones">
+                <p class="loading">Cargando menú...</p>
             </div>
         </section>
 
@@ -571,6 +135,71 @@
             <div class="footer__decoration">✦ ✦ ✦</div>
         </div>
     </footer>
+
+    <!-- SCRIPT FIREBASE -->
+    <script>
+        // Configuración de Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyDPEZrOBlZr8qOF02yMkJrfby0tkQLm_b0",
+            authDomain: "menu-restaurante-e9dc4.firebaseapp.com",
+            projectId: "menu-restaurante-e9dc4",
+            storageBucket: "menu-restaurante-e9dc4.firebasestorage.app",
+            messagingSenderId: "112328480878",
+            appId: "1:112328480878:web:215e76f54bb44b84af2e7f"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        const categorias = [
+            { id: 'menu-hoy', clase: 'card--featured' },
+            { id: 'minutas', clase: '' },
+            { id: 'napolitanas', clase: 'card--special' },
+            { id: 'guarniciones', clase: 'card--side' }
+        ];
+
+        function cargarMenu() {
+            db.collection('platos').get().then(snapshot => {
+                categorias.forEach(cat => {
+                    document.getElementById('lista-' + cat.id).innerHTML = '';
+                });
+
+                if (snapshot.empty) {
+                    categorias.forEach(cat => {
+                        document.getElementById('lista-' + cat.id).innerHTML = 
+                            '<p class="loading">No hay platos disponibles por el momento</p>';
+                    });
+                    return;
+                }
+
+                snapshot.forEach(doc => {
+                    const p = doc.data();
+                    const categoria = categorias.find(c => c.id === p.categoria);
+                    if (!categoria) return;
+
+                    const card = document.createElement('article');
+                    card.className = 'card ' + categoria.clase;
+                    card.innerHTML = `
+                        <div class="card__image-placeholder">${p.emojis || '🍽️'}</div>
+                        <div class="card__body">
+                            <h3 class="card__title">${p.nombre}</h3>
+                            <p class="card__description">${p.descripcion || ''}</p>
+                            <p class="card__price">$${p.precio.toLocaleString()}</p>
+                        </div>
+                    `;
+                    document.getElementById('lista-' + categoria.id).appendChild(card);
+                });
+            }).catch(error => {
+                console.error('Error al cargar:', error);
+                categorias.forEach(cat => {
+                    document.getElementById('lista-' + cat.id).innerHTML = 
+                        '<p class="loading">Error al cargar el menú. Intente de nuevo.</p>';
+                });
+            });
+        }
+
+        cargarMenu();
+    </script>
 
 </body>
 </html>
